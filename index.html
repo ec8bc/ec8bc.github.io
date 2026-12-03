@@ -126,6 +126,11 @@
   .chat-filter{margin-top:22px;width:min(420px,100%);font:inherit;font-size:14px;color:var(--espresso);background:var(--white);
     border:1px solid var(--foam);border-radius:999px;padding:10px 16px;outline:none}
   .chat-filter:focus{border-color:var(--latte);box-shadow:0 0 0 3px rgba(200,162,124,.25)}
+  .ind-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .ind-chips button{font:inherit;font-size:13px;border:1px solid var(--foam);background:var(--paper);color:var(--espresso);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .ind-chips button:hover{border-color:var(--latte)}
+  .ind-chips button.on{background:var(--espresso);color:var(--cream);border-color:var(--espresso)}
+  .ind-chips small{opacity:.65;margin-left:4px}
   .chat-list{display:grid;gap:18px;margin-bottom:56px}
   .chat-card{padding:24px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px}
   .chat-card .who-col .avatar{width:52px;height:52px;font-size:20px;margin-bottom:12px}
@@ -282,7 +287,8 @@
       <div class="eyebrow">All chats</div>
       <h1>Every <em>conversation.</em></h1>
       <p class="lede">Who I've talked to, what they do, and what I learned from each chat.</p>
-      <input id="chatFilter" class="chat-filter" type="search" placeholder="Filter by name, company or country…" aria-label="Filter chats">
+      <input id="chatFilter" class="chat-filter" type="search" placeholder="Search by name, company, industry or country…" aria-label="Filter chats">
+      <div class="ind-chips" id="indChips" role="group" aria-label="Filter by industry"></div>
     </header>
     <div class="chat-list" id="chatList"></div>
   </div>
@@ -331,10 +337,10 @@ const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tq
 
 // A copy of the sheet, used when the page can't reach Google Sheets directly. Updated by Claude when the sheet changes.
 const SAMPLE_CHATS = [
-  {"name": "Rayliah F. Sterling", "date": "Aug 12, 2026", "position": "Portfolio Accountant", "org": "EA RESIG", "country": "Caribbean", "reason": "I would explore the entire Caribbean through island hopping. I love how each island has its own unique culture, history, language, food, and traditions. I would love to experience those cultural differences firsthand, meet the people, try authentic local foods, enjoy the music and nightlife, and explore the beautiful beaches and crystal-clear blue waters. I love the warmth, hospitality, and relaxed atmosphere of the Caribbean. It's somewhere I feel genuinely at peace, and I would love the opportunity to experience as many islands as possible!", "linkedin": "https://www.linkedin.com/in/rayliah-f-sterling/", "summary": "Introduction: Rayliah is a portfolio accountant at EA RESIG in New York, handling fund accounting for private equity and real estate funds.\nExperience: Sports communications at Buffalo State wasn't the right fit, so she transferred to BMCC, where a professor connected her to Year Up. Her fund accounting internship there sparked a love for accounting, and after weighing offers from Fidelity and Crowe, she chose EA RESIG for its people and culture.\nFun fact: She once dreaded public speaking, but she shared her story on a panel at Harlem RBI's fundraising gala. It became their highest-earning event, and one guest told her she had recorded the speech to show her daughter.\nHopes to accomplish: Earn her CPA and keep growing as a fund accountant, including helping her team automate its processes.", "notes": ""},
-  {"name": "Sylvia Primm", "date": "Nov 17, 2026", "position": "ITM Manager", "org": "Vallant Bank", "country": "Iceland", "reason": "I really want to go to Iceland. I'm a big traveler, and since my mom is from Germany, we've visited family in Europe a lot. Iceland just seems so beautiful, and the Northern Lights are supposed to be amazing there. I went to Alaska a couple of years ago, which felt the same but different, so I'd love to go soon.", "linkedin": "https://www.linkedin.com/in/sylvia-primm/", "notes": "", "summary": "Introduction: Sylvia is the ITM manager at Vallant Bank, a Georgia community bank, where she leads a team of about 30 that serves customers through ATMs and interactive teller machines.\nExperience: Raised in Athens and a UGA economics and international business grad, she took a part-time teller job she found on Handshake during her junior year, not expecting to stay. She fell in love with the team and culture and worked her way up from lead teller to assistant manager to manager of the department she started in.\nFun fact: Before banking, she processed absentee ballots for her county's election office, working in person right through COVID. She also wrote her economics thesis on whether LEED green-building certification affects energy prices.\nHopes to accomplish: Keep learning across the bank and possibly move into back-office operations, like helping implement new systems."},
-  {"name": "Melissa Mitchell", "date": "Dec 2, 2026", "position": "Legal Studies Professor; former SEC Enforcement Attorney", "org": "University of Georgia, Terry College of Business", "country": "Portugal", "reason": "I'm most excited about Portugal. I've been to Spain and a lot of places in Europe, but never Portugal, so our family is going to try to go this summer. We want to see Lisbon and Porto and then head down to the beaches, maybe even the Azores. It has a little bit of everything: fantastic food, wineries to visit, and beautiful beaches, caves and hikes. From city to shore, it's next on my list.", "linkedin": "https://www.linkedin.com/in/melissa-mitchell-433419280/", "summary": "Introduction: Melissa is a legal studies professor at UGA who spent 15 years investigating securities fraud in the SEC's Division of Enforcement.\nExperience: A UGA finance grad who hoped to be an investment banker, she graduated as the tech bubble burst and went to law school instead. A first-year internship in the SEC's Atlanta enforcement division combined her love of finance and law, and she made it her goal to return, building fraud cases there from 2010 until she came back to UGA to teach.\nFun fact: Her favorite cases were emergency actions that stopped active frauds while they were still pulling in money, so no more people lost their savings.\nHopes to accomplish: Keep teaching undergrads at UGA for as long as it's fulfilling, and possibly take on consulting work in securities enforcement defense to keep her skills sharp.", "notes": ""},
-  {"name": "Sarah Banghart Lowe", "date": "Dec 3, 2026", "position": "Accounting Professor; former EY auditor", "org": "University of Georgia, Terry College of Business", "country": "St. Lucia, Italy", "reason": "I'd love to go to St. Lucia for the relaxation and the beauty. I've never really been to the Caribbean, and I once got so invested in planning my sister's honeymoon there that I wanted to go myself, but then COVID happened and the trip never took place. I'd also love to go back to Tuscany's wine country with my husband, and Napa and Sonoma in California are absolutely gorgeous too.", "linkedin": "https://www.linkedin.com/in/sarah-banghart-lowe-cpa-a4b53457/", "summary": "Introduction: Sarah is an accounting professor at UGA who started her career in public accounting at EY.\nExperience: She came to UGA planning to teach high school math, then switched to accounting, which runs in her family since both of her parents are CPAs. After internships at a regional Atlanta firm and at EY, she joined EY and later worked at Norfolk Southern before her love of learning brought her back to UGA to teach.\nFun fact: She chose EY partly for the chance to work in Europe and even co-majored in international business, yet every client she had there was purely domestic.\nHopes to accomplish: Settle in and enjoy this stage of life with her family, and keep finding balance in life, which is the advice she'd give her younger self.", "notes": ""},
+  {"name": "Rayliah F. Sterling", "industry": "Accounting", "onWebsite": "Yes", "date": "Aug 12, 2026", "position": "Portfolio Accountant", "org": "EA RESIG", "country": "Caribbean", "reason": "I would explore the entire Caribbean through island hopping. I love how each island has its own unique culture, history, language, food, and traditions. I would love to experience those cultural differences firsthand, meet the people, try authentic local foods, enjoy the music and nightlife, and explore the beautiful beaches and crystal-clear blue waters. I love the warmth, hospitality, and relaxed atmosphere of the Caribbean. It's somewhere I feel genuinely at peace, and I would love the opportunity to experience as many islands as possible!", "linkedin": "https://www.linkedin.com/in/rayliah-f-sterling/", "summary": "Introduction: Rayliah is a portfolio accountant at EA RESIG in New York, handling fund accounting for private equity and real estate funds.\nExperience: Sports communications at Buffalo State wasn't the right fit, so she transferred to BMCC, where a professor connected her to Year Up. Her fund accounting internship there sparked a love for accounting, and after weighing offers from Fidelity and Crowe, she chose EA RESIG for its people and culture.\nFun fact: She once dreaded public speaking, but she shared her story on a panel at Harlem RBI's fundraising gala. It became their highest-earning event, and one guest told her she had recorded the speech to show her daughter.\nHopes to accomplish: Earn her CPA and keep growing as a fund accountant, including helping her team automate its processes.", "notes": ""},
+  {"name": "Sylvia Primm", "industry": "Banking", "onWebsite": "Yes", "date": "Nov 17, 2026", "position": "ITM Manager", "org": "Vallant Bank", "country": "Iceland", "reason": "I really want to go to Iceland. I'm a big traveler, and since my mom is from Germany, we've visited family in Europe a lot. Iceland just seems so beautiful, and the Northern Lights are supposed to be amazing there. I went to Alaska a couple of years ago, which felt the same but different, so I'd love to go soon.", "linkedin": "https://www.linkedin.com/in/sylvia-primm/", "notes": "", "summary": "Introduction: Sylvia is the ITM manager at Vallant Bank, a Georgia community bank, where she leads a team of about 30 that serves customers through ATMs and interactive teller machines.\nExperience: Raised in Athens and a UGA economics and international business grad, she took a part-time teller job she found on Handshake during her junior year, not expecting to stay. She fell in love with the team and culture and worked her way up from lead teller to assistant manager to manager of the department she started in.\nFun fact: Before banking, she processed absentee ballots for her county's election office, working in person right through COVID. She also wrote her economics thesis on whether LEED green-building certification affects energy prices.\nHopes to accomplish: Keep learning across the bank and possibly move into back-office operations, like helping implement new systems."},
+  {"name": "Melissa Mitchell", "industry": "Law & Regulation", "onWebsite": "Yes", "date": "Dec 2, 2026", "position": "Legal Studies Professor; former SEC Enforcement Attorney", "org": "University of Georgia, Terry College of Business", "country": "Portugal", "reason": "I'm most excited about Portugal. I've been to Spain and a lot of places in Europe, but never Portugal, so our family is going to try to go this summer. We want to see Lisbon and Porto and then head down to the beaches, maybe even the Azores. It has a little bit of everything: fantastic food, wineries to visit, and beautiful beaches, caves and hikes. From city to shore, it's next on my list.", "linkedin": "https://www.linkedin.com/in/melissa-mitchell-433419280/", "summary": "Introduction: Melissa is a legal studies professor at UGA who spent 15 years investigating securities fraud in the SEC's Division of Enforcement.\nExperience: A UGA finance grad who hoped to be an investment banker, she graduated as the tech bubble burst and went to law school instead. A first-year internship in the SEC's Atlanta enforcement division combined her love of finance and law, and she made it her goal to return, building fraud cases there from 2010 until she came back to UGA to teach.\nFun fact: Her favorite cases were emergency actions that stopped active frauds while they were still pulling in money, so no more people lost their savings.\nHopes to accomplish: Keep teaching undergrads at UGA for as long as it's fulfilling, and possibly take on consulting work in securities enforcement defense to keep her skills sharp.", "notes": ""},
+  {"name": "Sarah Banghart Lowe", "industry": "Accounting", "onWebsite": "Yes", "date": "Dec 3, 2026", "position": "Accounting Professor; former EY auditor", "org": "University of Georgia, Terry College of Business", "country": "St. Lucia, Italy", "reason": "I'd love to go to St. Lucia for the relaxation and the beauty. I've never really been to the Caribbean, and I once got so invested in planning my sister's honeymoon there that I wanted to go myself, but then COVID happened and the trip never took place. I'd also love to go back to Tuscany's wine country with my husband, and Napa and Sonoma in California are absolutely gorgeous too.", "linkedin": "https://www.linkedin.com/in/sarah-banghart-lowe-cpa-a4b53457/", "summary": "Introduction: Sarah is an accounting professor at UGA who started her career in public accounting at EY.\nExperience: She came to UGA planning to teach high school math, then switched to accounting, which runs in her family since both of her parents are CPAs. After internships at a regional Atlanta firm and at EY, she joined EY and later worked at Norfolk Southern before her love of learning brought her back to UGA to teach.\nFun fact: She chose EY partly for the chance to work in Europe and even co-majored in international business, yet every client she had there was purely domestic.\nHopes to accomplish: Settle in and enjoy this stage of life with her family, and keep finding balance in life, which is the advice she'd give her younger self.", "notes": ""},
 ];
 
 /* ---------------- helpers ---------------- */
@@ -440,7 +446,7 @@ function rowsToChats(rows){
   const head = rows[0].map(h => norm(h));
   const col = (...keys) => head.findIndex(h => keys.some(k => h.startsWith(k)));
   const ci = { name: col('name'), date: col('dateofmeeting','date'), position: col('position','title','role'), org: col('organization','organisation','company'),
-               country: col('country'), notes: col('meetingnotes','notes'), summary: col('summary'), linkedin: col('linkedin'), reason: col('countryreason','reason','why') };
+               country: col('country'), notes: col('meetingnotes','notes'), summary: col('summary'), linkedin: col('linkedin'), reason: col('countryreason','reason','why'), industry: col('industry'), onWebsite: col('onwebsite') };
   return rows.slice(1).map(r => ({
     name: (r[ci.name] || '').trim(), date: r[ci.date], org: (r[ci.org] || '').trim(),
     position: ci.position >= 0 ? (r[ci.position] || '').trim() : '',
@@ -448,6 +454,8 @@ function rowsToChats(rows){
     linkedin: ci.linkedin >= 0 ? (r[ci.linkedin] || '').trim() : '',
     summary: ci.summary >= 0 ? (r[ci.summary] || '').trim() : '',
     reason: ci.reason >= 0 ? (r[ci.reason] || '').trim() : '',
+    industry: ci.industry >= 0 ? (r[ci.industry] || '').trim() : '',
+    onWebsite: ci.onWebsite >= 0 ? (r[ci.onWebsite] || '').trim() : '',
   })).filter(c => c.name && !/^\(example\)/i.test(c.name));
 }
 
@@ -502,7 +510,8 @@ let CHATS = [], byCountry = {}, codes = [], byPlace = {}, places = [], activeCod
 let mapReady = false, svg = null, zoom = null, pathGen = null, countryPaths = null;
 
 function setData(list){
-  list = list.filter(c => String(c.country || '').trim());  // only people with a destination appear on the site
+  // Only people marked "Yes" in the On website column (and with a destination) appear on the site
+  list = list.filter(c => /^y(es)?$/i.test(String(c.onWebsite || '').trim()) && String(c.country || '').trim());
   CHATS = list.map(c => {
     // A person can pick several places: "St. Lucia, Italy, United States"
     const parts = String(c.country).split(/\s*[,;\/]\s*/).map(x => x.trim()).filter(Boolean);
@@ -725,11 +734,25 @@ function initMap(world){
 
 
 /* ---------------- "All chats" tab ---------------- */
+let activeIndustry = '';
+function renderIndustryChips(){
+  const counts = {};
+  CHATS.forEach(m => { if (m.industry) counts[m.industry] = (counts[m.industry] || 0) + 1; });
+  const names = Object.keys(counts).sort((a,b) => a.localeCompare(b));
+  if (activeIndustry && !counts[activeIndustry]) activeIndustry = '';
+  document.getElementById('indChips').innerHTML = names.length ? [['', 'All', CHATS.length], ...names.map(n => [n, n, counts[n]])]
+    .map(([v, label, n]) => `<button type="button" data-ind="${esc(v)}" class="${v === activeIndustry ? 'on' : ''}">${esc(label)}<small>${n}</small></button>`).join('') : '';
+}
+document.getElementById('indChips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ind]'); if (!b) return;
+  activeIndustry = b.dataset.ind; renderChatsPage();
+});
 function renderChatsPage(){
+  renderIndustryChips();
   const box = document.getElementById('chatList');
   const q = norm(document.getElementById('chatFilter').value || '');
-  const list = CHATS.slice().sort((a,b)=>(b.dateObj||0)-(a.dateObj||0)).filter(m => !q ||
-    [m.name, m.position, m.org, orgLabel(m.org), m.keys.length ? m.keys.map(keyName).join(' ') : m.country].some(v => norm(v || '').includes(q)));
+  const list = CHATS.slice().sort((a,b)=>(b.dateObj||0)-(a.dateObj||0)).filter(m => !activeIndustry || m.industry === activeIndustry).filter(m => !q ||
+    [m.name, m.position, m.org, m.industry, orgLabel(m.org), m.keys.length ? m.keys.map(keyName).join(' ') : m.country].some(v => norm(v || '').includes(q)));
   if (!list.length){ box.innerHTML = `<p class="chat-empty">${CHATS.length ? 'No chats match that filter.' : 'No chats yet.'}</p>`; return; }
   box.innerHTML = list.map(m => {
     const place = m.key ? `${m.keys.map(keyFlag).join(' ')} Would go to ${esc(placeWords(m))}` : '📍 Dream destination coming soon';
@@ -742,6 +765,7 @@ function renderChatsPage(){
         ${role ? `<div class="meta">${role}</div>` : ''}
         <div class="facts">
           ${m.dateObj ? `<span>✈ Flight on ${fmtDate(m.dateObj)}</span>` : ''}
+          ${m.industry ? `<span>💼 ${esc(m.industry)}</span>` : ''}
           <span>${place}</span>
         </div>
         <div class="actions">
