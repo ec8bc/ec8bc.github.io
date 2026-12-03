@@ -334,6 +334,7 @@ const SAMPLE_CHATS = [
   {"name": "Rayliah F. Sterling", "date": "Aug 12, 2026", "position": "Portfolio Accountant", "org": "EA RESIG", "country": "Caribbean", "reason": "I would explore the entire Caribbean through island hopping. I love how each island has its own unique culture, history, language, food, and traditions. I would love to experience those cultural differences firsthand, meet the people, try authentic local foods, enjoy the music and nightlife, and explore the beautiful beaches and crystal-clear blue waters. I love the warmth, hospitality, and relaxed atmosphere of the Caribbean. It's somewhere I feel genuinely at peace, and I would love the opportunity to experience as many islands as possible!", "linkedin": "https://www.linkedin.com/in/rayliah-f-sterling/", "summary": "Introduction: Rayliah is a portfolio accountant at EA RESIG in New York, handling fund accounting for private equity and real estate funds.\nExperience: Sports communications at Buffalo State wasn't the right fit, so she transferred to BMCC, where a professor connected her to Year Up. Her fund accounting internship there sparked a love for accounting, and after weighing offers from Fidelity and Crowe, she chose EA RESIG for its people and culture.\nFun fact: She once dreaded public speaking, but she shared her story on a panel at Harlem RBI's fundraising gala. It became their highest-earning event, and one guest told her she had recorded the speech to show her daughter.\nHopes to accomplish: Earn her CPA and keep growing as a fund accountant, including helping her team automate its processes.", "notes": ""},
   {"name": "Sylvia Primm", "date": "Nov 17, 2026", "position": "ITM Manager", "org": "Vallant Bank", "country": "Iceland", "reason": "I really want to go to Iceland. I'm a big traveler, and since my mom is from Germany, we've visited family in Europe a lot. Iceland just seems so beautiful, and the Northern Lights are supposed to be amazing there. I went to Alaska a couple of years ago, which felt the same but different, so I'd love to go soon.", "linkedin": "https://www.linkedin.com/in/sylvia-primm/", "notes": "", "summary": "Introduction: Sylvia is the ITM manager at Vallant Bank, a Georgia community bank, where she leads a team of about 30 that serves customers through ATMs and interactive teller machines.\nExperience: Raised in Athens and a UGA economics and international business grad, she took a part-time teller job she found on Handshake during her junior year, not expecting to stay. She fell in love with the team and culture and worked her way up from lead teller to assistant manager to manager of the department she started in.\nFun fact: Before banking, she processed absentee ballots for her county's election office, working in person right through COVID. She also wrote her economics thesis on whether LEED green-building certification affects energy prices.\nHopes to accomplish: Keep learning across the bank and possibly move into back-office operations, like helping implement new systems."},
   {"name": "Melissa Mitchell", "date": "Dec 2, 2026", "position": "Legal Studies Professor; former SEC Enforcement Attorney", "org": "University of Georgia, Terry College of Business", "country": "Portugal", "reason": "I'm most excited about Portugal. I've been to Spain and a lot of places in Europe, but never Portugal, so our family is going to try to go this summer. We want to see Lisbon and Porto and then head down to the beaches, maybe even the Azores. It has a little bit of everything: fantastic food, wineries to visit, and beautiful beaches, caves and hikes. From city to shore, it's next on my list.", "linkedin": "https://www.linkedin.com/in/melissa-mitchell-433419280/", "summary": "Introduction: Melissa is a legal studies professor at UGA who spent 15 years investigating securities fraud in the SEC's Division of Enforcement.\nExperience: A UGA finance grad who hoped to be an investment banker, she graduated as the tech bubble burst and went to law school instead. A first-year internship in the SEC's Atlanta enforcement division combined her love of finance and law, and she made it her goal to return, building fraud cases there from 2010 until she came back to UGA to teach.\nFun fact: Her favorite cases were emergency actions that stopped active frauds while they were still pulling in money, so no more people lost their savings.\nHopes to accomplish: Keep teaching undergrads at UGA for as long as it's fulfilling, and possibly take on consulting work in securities enforcement defense to keep her skills sharp.", "notes": ""},
+  {"name": "Sarah Banghart Lowe", "date": "Dec 3, 2026", "position": "Accounting Professor; former EY auditor", "org": "University of Georgia, Terry College of Business", "country": "St. Lucia, Italy", "reason": "I'd love to go to St. Lucia for the relaxation and the beauty. I've never really been to the Caribbean, and I once got so invested in planning my sister's honeymoon there that I wanted to go myself, but then COVID happened and the trip never took place. I'd also love to go back to Tuscany's wine country with my husband, and Napa and Sonoma in California are absolutely gorgeous too.", "linkedin": "https://www.linkedin.com/in/sarah-banghart-lowe-cpa-a4b53457/", "summary": "Introduction: Sarah is an accounting professor at UGA who started her career in public accounting at EY.\nExperience: She came to UGA planning to teach high school math, then switched to accounting, which runs in her family since both of her parents are CPAs. After internships at a regional Atlanta firm and at EY, she joined EY and later worked at Norfolk Southern before her love of learning brought her back to UGA to teach.\nFun fact: She chose EY partly for the chance to work in Europe and even co-majored in international business, yet every client she had there was purely domestic.\nHopes to accomplish: Settle in and enjoy this stage of life with her family, and keep finding balance in life, which is the advice she'd give her younger self.", "notes": ""},
 ];
 
 /* ---------------- helpers ---------------- */
@@ -393,7 +394,7 @@ const COUNTRY_CODE = (() => {
     scotland:'GB', wales:'GB', northernireland:'GB', turkey:'TR', korea:'KR', czechrepublic:'CZ', ivorycoast:'CI', burma:'MM',
     myanmar:'MM', hongkong:'HK', macau:'MO', macao:'MO', vatican:'VA', holland:'NL', uae:'AE', russianfederation:'RU',
     southkorea:'KR', northkorea:'KP', drc:'CD', democraticrepublicofthecongo:'CD', republicofthecongo:'CG', capeverde:'CV',
-    caboverde:'CV', swaziland:'SZ', eastertimor:'TL', palestine:'PS', bali:'ID', hawaii:'US', tahiti:'PF', galapagos:'EC' })
+    caboverde:'CV', swaziland:'SZ', eastertimor:'TL', palestine:'PS', saintlucia:'LC', stlucia:'LC', bali:'ID', hawaii:'US', tahiti:'PF', galapagos:'EC' })
     .forEach(([k,v]) => m[k] = v);
   return m;
 })();
@@ -503,14 +504,18 @@ let mapReady = false, svg = null, zoom = null, pathGen = null, countryPaths = nu
 function setData(list){
   list = list.filter(c => String(c.country || '').trim());  // only people with a destination appear on the site
   CHATS = list.map(c => {
-    const region = regionKey(c.country), code = region ? null : toCode(c.country);
-    return {...c, region, code, codes: region ? REGIONS[region].codes : (code ? [code] : []),
-            key: region ? 'r:'+region : code, dateObj: parseDate(c.date)};
+    // A person can pick several places: "St. Lucia, Italy, United States"
+    const parts = String(c.country).split(/\s*[,;\/]\s*/).map(x => x.trim()).filter(Boolean);
+    const keys = [...new Set(parts.map(x => { const r = regionKey(x); return r ? 'r:'+r : toCode(x); }).filter(Boolean))];
+    const region = (keys.find(isRegionKey) || '').slice(2) || null;
+    return {...c, region, keys, key: keys[0] || null, code: keys.find(k => !isRegionKey(k)) || null,
+            codes: [...new Set(keys.flatMap(keyCodes))], dateObj: parseDate(c.date),
+            unknown: parts.filter(x => !regionKey(x) && !toCode(x))};
   });
-  const unknown = CHATS.filter(c => c.country && !c.key).map(c => c.country);
+  const unknown = CHATS.flatMap(c => c.unknown);
   if (unknown.length) console.warn('Countries the map could not match:', unknown);
   byCountry = {}; byPlace = {};
-  CHATS.forEach(c => { c.codes.forEach(k => (byCountry[k] ??= []).push(c)); if (c.key) (byPlace[c.key] ??= []).push(c); });
+  CHATS.forEach(c => { c.codes.forEach(k => (byCountry[k] ??= []).push(c)); c.keys.forEach(k => (byPlace[k] ??= []).push(c)); });
   codes = Object.keys(byCountry); places = Object.keys(byPlace);
   render();
 }
@@ -529,7 +534,7 @@ const mentorHTML = (m, inRegion) => `<div class="mentor">
         <div><div class="m-name">${esc(m.name)}${usingSample?'<span class="sample">sample</span>':''}</div>
         <div class="m-role">${[roleLine(m), m.dateObj ? '✈ flight on '+fmtDate(m.dateObj) : ''].filter(Boolean).join(' · ')}</div></div>
         ${safeUrl(m.linkedin) ? `<a class="m-link" href="${esc(safeUrl(m.linkedin))}" target="_blank" rel="noopener" title="${esc(m.name)} on LinkedIn">LinkedIn ↗</a>` : ''}</div>
-      ${m.region && !inRegion ? `<div class="m-place"><span class="flag">${REGIONS[m.region].icon}</span> Picked <b>${esc(REGIONS[m.region].name)}</b></div>` : ''}
+      ${(m.keys.length > 1 || m.region) && !inRegion ? `<div class="m-place">Picked <b>${placeList(m, ', ')}</b></div>` : ''}
       ${detailsHTML(m)}
     </div>`;
 function showRegion(key){
@@ -542,6 +547,9 @@ function showRegion(key){
     ${list.map(m => mentorHTML(m, true)).join('')}`;
   panel.scrollTop = 0;
 }
+const placeList = (m, sep) => m.keys.map(k => `${keyFlag(k)} ${esc(keyName(k))}`).join(sep || ' · ');
+const placeWords = m => { const n = m.keys.map(k => isRegionKey(k) ? REGIONS[k.slice(2)].name : (['US','GB','AE','NL','PH'].includes(k) ? 'the ' : '') + keyName(k));
+  return n.length < 2 ? (n[0] || '') : n.slice(0,-1).join(', ') + ' and ' + n[n.length-1]; };
 function showPlace(k){ if (isRegionKey(k)) showRegion(k.slice(2)); else showCountry(k); }
 function showCountry(code){
   activeCode = code;
@@ -574,7 +582,7 @@ function render(){
   document.getElementById('log').innerHTML = ordered.map((m, i) => ({m, n:i+1})).reverse().map(({m, n}) => `
     <div class="card" ${m.key ? `data-code="${m.key}"` : ''} tabindex="0">
       <div class="num">CHAT #${String(n).padStart(2,'0')}${m.dateObj ? ' · '+fmtDate(m.dateObj) : ''}</div>
-      <div class="dest">${m.key ? keyFlag(m.key)+' ' : ''}${esc(m.key ? keyName(m.key) : (m.country || 'Somewhere'))}</div>
+      <div class="dest">${m.key ? placeList(m) : esc(m.country || 'Somewhere')}</div>
       <div class="who">${esc(m.name)}${(m.position || m.org) ? ', '+roleLine(m, true) : ''}</div></div>`).join('')
     || '<p class="note">No flights yet. Add the first one to the sheet.</p>';
 
@@ -721,10 +729,10 @@ function renderChatsPage(){
   const box = document.getElementById('chatList');
   const q = norm(document.getElementById('chatFilter').value || '');
   const list = CHATS.slice().sort((a,b)=>(b.dateObj||0)-(a.dateObj||0)).filter(m => !q ||
-    [m.name, m.position, m.org, orgLabel(m.org), m.key ? keyName(m.key) : m.country].some(v => norm(v || '').includes(q)));
+    [m.name, m.position, m.org, orgLabel(m.org), m.keys.length ? m.keys.map(keyName).join(' ') : m.country].some(v => norm(v || '').includes(q)));
   if (!list.length){ box.innerHTML = `<p class="chat-empty">${CHATS.length ? 'No chats match that filter.' : 'No chats yet.'}</p>`; return; }
   box.innerHTML = list.map(m => {
-    const place = m.key ? `${keyFlag(m.key)} Would go to ${esc(m.region ? REGIONS[m.region].name : keyName(m.key))}` : '📍 Dream destination coming soon';
+    const place = m.key ? `${m.keys.map(keyFlag).join(' ')} Would go to ${esc(placeWords(m))}` : '📍 Dream destination coming soon';
     const role = roleLine(m);
     const body = detailsHTML(m) || '<p class="chat-empty">Notes coming soon.</p>';
     return `<article class="card chat-card">
